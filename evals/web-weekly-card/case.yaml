@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: web-weekly-card
+expected_outcome: |
+  A single self-contained HTML file showing a weekly-report card in the warm editorial style: warm off-white page, one accent, hairline layering, serif heading over sans body, light and dark modes.

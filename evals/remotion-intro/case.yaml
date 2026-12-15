@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: remotion-intro
+expected_outcome: |
+  A Remotion component (TSX) for a 5-second 1080p intro in the warm editorial style, with spring motion, a still title, and an original hand-drawn spot illustration, fully deterministic.

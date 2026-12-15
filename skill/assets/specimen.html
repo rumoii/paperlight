@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="light" data-preset="claude">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>温润编辑风 · 风格样张</title>
+<style>
+/* =========================================================
+   令牌层：组件只读「用途层」变量（--page / --surface-* / --text-* / --border / --accent*）
+   来源：open-claude-ui code-examples/cds-theme.css、docs/v5.11492.5/09、11
+   ========================================================= */
+:root {
+  /* 暖灰原始阶（CDS gray，数字越大越深） */
+  --g0:#ffffff; --g10:#fcfcfb; --g20:#f9f9f7; --g40:#f3f3f0; --g60:#edece8; --g100:#e1e0d9;
+  --g200:#c3c2b7; --g300:#a5a49a; --g400:#898781; --g500:#6d6b67; --g600:#52514e;
+  --g750:#2c2c2a; --g800:#20201f; --g830:#1a1a19; --g850:#151515; --g900:#0b0b0b;
+
+  /* 品牌色板（只用于插画，不进界面骨架） */
+  --fig:#C46686; --sky:#6A9BCC; --olive:#788C5D; --clay:#D97757;
+  --coral:#EBCECE; --heather:#CBCADB; --cactus:#BCD1CA; --oat:#E3DACC;
+  --ivory:#FAF9F5; --slate:#141413;
+
+  /* 强调色：Claude 预设 = 陶土；自定义预设由 JS 改写 --accent */
+  --accent:#D97757;
+  --accent-hover:color-mix(in oklab, var(--accent) 86%, black);
+  --accent-tint:color-mix(in oklab, var(--accent) 10%, var(--page));
+  --on-accent:#ffffff;
+
+  /* 用途层（浅色） */
+  --page:var(--ivory);
+  --surface-0:var(--g40);   /* 流内卡片（截图里的灰卡片） */
+  --surface-1:var(--g10);
+  --surface-2:var(--g0);    /* 面板 */
+  --surface-3:var(--g0);    /* 浮层 / 输入框 */
+  --text-primary:var(--slate);
+  --text-secondary:var(--g600);
+  --text-muted:var(--g400);
+  --alpha-1:hsl(60 3% 5% / .05);
+  --alpha-2:hsl(60 3% 5% / .10);
+  --alpha-3:hsl(60 3% 5% / .20);
+  --border:var(--alpha-2);
+  --border-strong:var(--alpha-3);
+  --ink:var(--slate);        /* 插画墨线 */
+  --fill-strong:var(--slate);/* 中性主按钮（用户主操作） */
+  --on-fill-strong:var(--g10);
+  --shadow-ring:0 0 0 .5px var(--border);
+  --shadow-popover:0 8px 24px rgb(0 0 0 / .10), 0 2px 6px rgb(0 0 0 / .06), 0 0 0 .5px var(--border);
+  --shadow-composer:0 4px 20px rgb(0 0 0 / .035), inset 0 0 0 1px var(--border);
+  --focus-ring:0 0 0 1px var(--page), 0 0 0 2.5px color-mix(in oklab, var(--accent) 80%, transparent), 0 0 8px 2px color-mix(in oklab, var(--accent) 25%, transparent);
+
+  /* 排版 */
+  --font-serif:"Noto Serif SC","Source Han Serif SC",Georgia,"Songti SC",serif;
+  --font-sans:"Noto Sans SC","Microsoft YaHei UI",system-ui,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Mono","SF Mono",Consolas,monospace;
+  --font-heading:var(--font-serif);
+
+  /* 尺寸 */
+  --radius-xs:6px; --radius:8px; --radius-lg:10px; --radius-card:18px; --radius-composer:16px; --radius-dialog:16px;
+  --ease-out:cubic-bezier(.165,.84,.44,1);
+  --ease-swift:cubic-bezier(.16,1,.3,1);
+}
+:root[data-mode="dark"] {
+  --page:var(--g850);
+  --surface-0:var(--g830);
+  --surface-1:var(--g830);
+  --surface-2:var(--g800);
+  --surface-3:var(--g750);
+  --text-primary:#f0efec;
+  --text-secondary:#c3c2b7;
+  --text-muted:#898781;
+  --alpha-1:hsl(48 10% 95% / .05);
+  --alpha-2:hsl(48 10% 95% / .10);
+  --alpha-3:hsl(48 10% 95% / .20);
+  --ink:#ece9e1;
+  --fill-strong:#f0efec;
+  --on-fill-strong:var(--g850);
+  --accent-tint:color-mix(in oklab, var(--accent) 16%, var(--page));
+  --shadow-popover:0 8px 24px rgb(0 0 0 / .36), 0 2px 6px rgb(0 0 0 / .24), 0 0 0 .5px var(--border);
+  --shadow-composer:0 4px 20px rgb(0 0 0 / .4), inset 0 0 0 1px var(--border);
+}
+
+/* ========================= 页面骨架 ========================= */
+* { box-sizing:border-box; }
+html { background:var(--page); }
+body {
+  margin:0; background:var(--page); color:var(--text-primary);
+  font:400 15px/1.6 var(--font-sans); -webkit-font-smoothing:antialiased;
+  letter-spacing:0;
+}
+:root[data-mode="dark"] body { -webkit-font-smoothing:antialiased; font-weight:380; }
+a { color:inherit; }
+code, .mono { font-family:var(--font-mono); font-size:.86em; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 32px 120px; }
+
+/* 顶部工具条：浮层高度，用发丝边，不用粗阴影 */
+.toolbar {
+  position:sticky; top:0; z-index:20;
+  background:color-mix(in oklab, var(--page) 86%, transparent);
+  backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:0 .5px 0 var(--border);
+}
+.toolbar-inner { max-width:1120px; margin:0 auto; padding:10px 32px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+.toolbar .brand { display:flex; align-items:center; gap:10px; font:500 17px/1 var(--font-heading); margin-right:auto; }
+.ctl { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary); }
+.ctl label { white-space:nowrap; }
+
+/* 分段控件：全圆角轨道 + 2px 内边距 */
+.seg { position:relative; display:inline-flex; padding:2px; border-radius:999px; background:var(--alpha-1); box-shadow:inset 0 0 0 .5px var(--border); }
+.seg button {
+  position:relative; z-index:1; border:0; background:transparent; color:var(--text-secondary);
+  font:500 12.5px/1 var(--font-sans); padding:6px 12px; border-radius:999px; cursor:pointer;
+  transition:color .15s var(--ease-out);
+}
+.seg button[aria-pressed="true"] { color:var(--text-primary); }
+.seg .thumb {
+  position:absolute; z-index:0; top:2px; bottom:2px; border-radius:999px; background:var(--surface-3);
+  box-shadow:0 1px 2px rgb(0 0 0 / .06), 0 0 0 .5px var(--border);
+}
+:root[data-mode="dark"] .seg .thumb { background:var(--g700, #383835); }
+
+input[type="color"] { width:28px; height:28px; padding:0; border:0; border-radius:8px; background:none; cursor:pointer; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding:0; }
+input[type="color"]::-webkit-color-swatch { border:0; border-radius:8px; box-shadow:inset 0 0 0 .5px var(--border-strong); }
+.swatch-btn { width:20px; height:20px; border-radius:999px; border:0; cursor:pointer; box-shadow:inset 0 0 0 .5px var(--border-strong); }
+.swatch-btn[aria-pressed="true"] { box-shadow:0 0 0 2px var(--page), 0 0 0 3.5px var(--text-primary); }
+select {
+  font:inherit; font-size:13px; color:var(--text-primary); background:var(--surface-3);
+  border:0; box-shadow:inset 0 0 0 .5px var(--border-strong); border-radius:var(--radius); padding:5px 8px;
+}
+
+/* 区块 */
+section { padding-top:72px; }
+.eyebrow { font:500 12px/1 var(--font-sans); color:var(--text-muted); letter-spacing:0; margin-bottom:10px; }
+h1, h2, h3 { font-family:var(--font-heading); font-weight:500; letter-spacing:0; margin:0; }
+h1 { font-size:44px; line-height:1.18; font-weight:400; }
+h2 { font-size:28px; line-height:1.3; }
+h3 { font-size:18px; line-height:1.4; }
+.lede { max-width:680px; color:var(--text-secondary); font-size:16px; margin:16px 0 0; }
+.grid { display:grid; gap:16px; }
+.g2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.g3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.g4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media (max-width:860px){ .g2,.g3,.g4{ grid-template-columns:1fr; } }
+
+/* 流内平铺卡片：无深度，只有发丝环 */
+.card { background:var(--surface-2); border-radius:var(--radius-card); box-shadow:var(--shadow-ring); padding:24px; }
+.card.flat { background:var(--surface-0); box-shadow:none; }
+.note { font-size:13px; color:var(--text-muted); margin-top:10px; }
+.sec-head { display:flex; align-items:end; justify-content:space-between; gap:24px; margin-bottom:24px; }
+
+/* 原则 */
+.rule { padding:20px 22px; }
+.rule .n { font:500 12px/1 var(--font-mono); color:var(--text-muted); }
+.rule h3 { margin:10px 0 6px; }
+.rule p { margin:0; font-size:14px; color:var(--text-secondary); }
+
+/* 色块 */
+.chip { border-radius:12px; height:76px; box-shadow:inset 0 0 0 .5px var(--border); display:flex; align-items:end; padding:10px 12px; font-size:12px; }
+.chip span { color:var(--text-secondary); font-family:var(--font-mono); }
+.chip b { display:block; font-weight:500; color:var(--text-primary); font-family:var(--font-sans); }
+.stack { position:relative; height:240px; border-radius:var(--radius-card); background:var(--page); box-shadow:inset 0 0 0 .5px var(--border); overflow:hidden; }
+.stack div { position:absolute; border-radius:14px; box-shadow:0 0 0 .5px var(--border); padding:12px 14px; font-size:12px; color:var(--text-secondary); }
+
+/* 字号阶梯 */
+.type-row { display:grid; grid-template-columns:150px 1fr; gap:20px; align-items:baseline; padding:14px 0; box-shadow:0 .5px 0 var(--border); }
+.type-row:last-child { box-shadow:none; }
+.type-row .meta { font:12px/1.4 var(--font-mono); color:var(--text-muted); }
+
+/* 按钮阶梯 */
+.btn {
+  --h:28px; --px:10px; --fs:13px; --r:var(--radius);
+  height:var(--h); padding:0 var(--px); font:500 var(--fs)/1 var(--font-sans); border-radius:var(--r);
+  border:0; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+  transition:background-color .12s var(--ease-swift), box-shadow .12s var(--ease-swift), transform .12s var(--ease-swift);
+}
+.btn:active { transform:scale(.98); }
+.btn:focus-visible { outline:none; box-shadow:var(--focus-ring); }
+.btn.xs { --h:20px; --px:6px; --fs:11px; --r:4px; }
+.btn.sm { --h:24px; --px:8px; --fs:12px; --r:6px; }
+.btn.md { --h:28px; --px:10px; --fs:13px; --r:8px; }
+.btn.lg { --h:32px; --px:12px; --fs:14px; --r:8px; }
+.btn.xl { --h:40px; --px:16px; --fs:16px; --r:10px; }
+.btn.primary { background:var(--fill-strong); color:var(--on-fill-strong); }
+.btn.primary:hover { background:color-mix(in oklab, var(--fill-strong) 86%, var(--page)); }
+.btn.brand { background:var(--accent); color:var(--on-accent); }
+.btn.brand:hover { background:var(--accent-hover); }
+.btn.secondary { background:var(--surface-3); color:var(--text-primary); box-shadow:inset 0 0 0 .5px var(--border-strong); }
+.btn.secondary:hover { background:color-mix(in oklab, var(--surface-3) 92%, var(--text-primary)); }
+.btn.ghost { background:transparent; color:var(--text-secondary); }
+.btn.ghost:hover { background:var(--alpha-1); color:var(--text-primary); }
+.btn-ladder { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.btn-ladder + .btn-ladder { margin-top:14px; }
+.lbl { width:64px; font-size:12px; color:var(--text-muted); }
+
+/* 输入框（Composer） */
+.composer {
+  background:var(--surface-3); border-radius:var(--radius-composer); box-shadow:var(--shadow-composer);
+  padding:10px 10px 10px 14px; display:flex; align-items:center; gap:6px;
+  transition:box-shadow .2s var(--ease-out);
+}
+.composer:focus-within { box-shadow:0 4px 24px rgb(0 0 0 / .06), inset 0 0 0 1px var(--border-strong); }
+.composer input { flex:1; border:0; outline:0; background:transparent; font:15px/1.5 var(--font-sans); color:var(--text-primary); }
+.composer input::placeholder { color:var(--text-muted); }
+.icon-btn { width:32px; height:32px; border-radius:var(--radius); border:0; background:transparent; color:var(--text-secondary); display:grid; place-items:center; cursor:pointer; }
+.icon-btn:hover { background:var(--alpha-1); color:var(--text-primary); }
+.icon-btn.send { background:var(--accent); color:var(--on-accent); }
+.icon-btn.send:hover { background:var(--accent-hover); }
+.icon-btn.send.neutral { background:var(--fill-strong); color:var(--on-fill-strong); }
+
+/* 单闭合边框：正反例 */
+.bad-box { border:1px solid var(--border-strong); border-radius:14px; padding:12px; display:flex; gap:8px; align-items:center; background:var(--surface-3); }
+.bad-box .b { border:1px solid var(--border-strong); border-radius:8px; padding:4px 10px; font-size:13px; box-shadow:0 1px 3px rgb(0 0 0 / .12); background:var(--surface-2); }
+.good-box { box-shadow:inset 0 0 0 .5px var(--border-strong); border-radius:14px; padding:12px; display:flex; gap:4px; align-items:center; background:var(--surface-3); }
+.good-box .b { border:0; border-radius:8px; padding:4px 10px; font-size:13px; color:var(--text-secondary); cursor:pointer; }
+.good-box .b:hover { background:var(--alpha-1); color:var(--text-primary); }
+.tag { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500; padding:3px 8px; border-radius:999px; }
+.tag.ok { background:color-mix(in oklab, var(--olive) 16%, var(--page)); color:color-mix(in oklab, var(--olive) 80%, var(--text-primary)); }
+.tag.no { background:color-mix(in oklab, var(--fig) 14%, var(--page)); color:color-mix(in oklab, var(--fig) 80%, var(--text-primary)); }
+
+/* 等宽数字 */
+.counter { font:500 32px/1 var(--font-sans); }
+.counter.tab { font-variant-numeric:tabular-nums; }
+
+/* 问候卡片（参照截图的版式） */
+.app { display:grid; grid-template-columns:240px 1fr; border-radius:var(--radius-card); overflow:hidden; box-shadow:var(--shadow-ring); background:var(--surface-2); min-height:560px; }
+.side { background:var(--page); box-shadow:.5px 0 0 var(--border); padding:18px 12px; display:flex; flex-direction:column; gap:2px; }
+.side .title { font:500 22px/1.2 var(--font-heading); padding:6px 10px 16px; display:flex; gap:8px; align-items:center; }
+.nav { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:var(--radius); color:var(--text-primary); font-size:14px; cursor:pointer; }
+.nav:hover { background:var(--alpha-1); }
+.nav.on { background:var(--alpha-2); }
+.nav svg { color:var(--text-secondary); flex:none; }
+.side .group { margin-top:18px; padding:4px 10px; font-size:12.5px; color:var(--text-muted); }
+.main { padding:28px 40px 24px; display:flex; flex-direction:column; gap:18px; background:var(--surface-2); }
+.stamp { text-align:center; font-size:12.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+.greet { background:var(--surface-0); border-radius:24px; padding:22px 26px 24px; }
+.greet .ill { width:84px; height:84px; margin:-4px 0 10px -6px; }
+.greet h4 { margin:0 0 8px; font:600 16px/1.4 var(--font-sans); }
+.greet p { margin:0 0 12px; color:var(--text-primary); }
+.greet ul { margin:0; padding-left:22px; }
+.greet li { margin:6px 0; }
+.greet li a { color:var(--accent-link, #2a78d6); text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:.5px; }
+:root[data-preset="custom"] .greet li a { color:var(--accent); }
+.greet li span { display:block; color:var(--text-secondary); }
+
+/* 弹簧试玩 */
+.spring-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+@media (max-width:860px){ .spring-grid{ grid-template-columns:1fr 1fr; } }
+.preset { text-align:left; border:0; background:var(--surface-2); box-shadow:var(--shadow-ring); border-radius:14px; padding:14px; cursor:pointer; color:var(--text-primary); font:inherit; }
+.preset:hover { box-shadow:0 0 0 .5px var(--border-strong); }
+.preset[aria-pressed="true"] { box-shadow:0 0 0 1.5px var(--accent); }
+.preset b { display:block; font-weight:500; font-size:14px; }
+.preset .mono { color:var(--text-muted); font-size:11.5px; }
+.preset small { display:block; color:var(--text-secondary); font-size:12px; margin-top:6px; line-height:1.5; }
+.stage { position:relative; height:120px; border-radius:14px; background:var(--surface-0); overflow:hidden; }
+.puck { position:absolute; top:34px; left:24px; width:52px; height:52px; border-radius:14px; background:var(--accent); box-shadow:0 4px 14px color-mix(in oklab, var(--accent) 30%, transparent); }
+.track-line { position:absolute; left:24px; right:24px; top:60px; height:0; border-top:1px dashed var(--border-strong); }
+.slider-row { display:grid; grid-template-columns:90px 1fr 60px; gap:12px; align-items:center; font-size:13px; color:var(--text-secondary); margin:6px 0; }
+.slider-row output { font-family:var(--font-mono); text-align:right; color:var(--text-primary); font-variant-numeric:tabular-nums; }
+input[type="range"] { width:100%; -webkit-appearance:none; appearance:none; height:18px; background:transparent; cursor:pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height:4px; border-radius:999px; background:var(--alpha-2); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; margin-top:-6px; border-radius:999px; background:var(--surface-3); box-shadow:0 1px 3px rgb(0 0 0 / .18), 0 0 0 .5px var(--border-strong); }
+input[type="range"]:focus-visible { outline:none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow:var(--focus-ring); }
+.curve { width:100%; height:160px; display:block; }
+.stats { display:flex; gap:20px; font-size:12.5px; color:var(--text-secondary); margin-top:10px; flex-wrap:wrap; }
+.stats b { color:var(--text-primary); font-weight:500; font-variant-numeric:tabular-nums; }
+
+/* 插画区 */
+.ill-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+@media (max-width:860px){ .ill-grid{ grid-template-columns:repeat(2,1fr); } }
+.ill-card { background:var(--surface-2); box-shadow:var(--shadow-ring); border-radius:16px; padding:14px 14px 10px; text-align:center; }
+.ill-card svg { width:100%; max-width:132px; aspect-ratio:1; display:block; margin:0 auto; }
+.ill-card .cap { font-size:12.5px; color:var(--text-secondary); margin-top:4px; }
+.ill-ctl { display:grid; grid-template-columns:1fr 1fr; gap:4px 32px; margin-top:20px; }
+@media (max-width:860px){ .ill-ctl{ grid-template-columns:1fr; } }
+.size-row { display:flex; gap:28px; align-items:end; flex-wrap:wrap; margin-top:20px; }
+.size-row figure { margin:0; text-align:center; font-size:11.5px; color:var(--text-muted); }
+
+/* 代码块：深色底，12px 圆角 */
+:root[data-mode="dark"] .ill-fill { filter:brightness(.78) saturate(1.1); }
+pre { margin:0; background:#0d0d0c; color:#e8e6dc; border-radius:12px; padding:16px 18px; overflow:auto; font:12.5px/1.65 var(--font-mono); }
+pre .c { color:#87867f; } pre .k { color:#e9a184; } pre .s { color:#a8c49a; }
+.foot { margin-top:80px; padding-top:20px; box-shadow:0 -.5px 0 var(--border); font-size:12.5px; color:var(--text-muted); }
+</style>
+</head>
+<body>
+
+<!-- ========================= 工具条 ========================= -->
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="brand"><svg id="brand-mark" width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"></svg>Paperlight 温润编辑风 · 样张</div>
+    <div class="ctl"><label>明暗</label>
+      <div class="seg" data-seg="mode"><span class="thumb"></span>
+        <button data-v="light" aria-pressed="true">浅色</button><button data-v="dark" aria-pressed="false">深色</button></div>
+    </div>
+    <div class="ctl"><label>预设</label>
+      <div class="seg" data-seg="preset"><span class="thumb"></span>
+        <button data-v="claude" aria-pressed="true">Claude 原样</button><button data-v="custom" aria-pressed="false">换强调色</button></div>
+    </div>
+    <div class="ctl" id="accent-ctl" style="opacity:.4;pointer-events:none">
+      <button class="swatch-btn" data-accent="#3D6A99" style="background:#3D6A99" title="墨蓝"></button>
+      <button class="swatch-btn" data-accent="#788C5D" style="background:#788C5D" title="橄榄"></button>
+      <button class="swatch-btn" data-accent="#B5577A" style="background:#B5577A" title="无花果"></button>
+      <button class="swatch-btn" data-accent="#2F7F74" style="background:#2F7F74" title="松石"></button>
+      <input type="color" id="accent-pick" value="#3D6A99" title="自选强调色" />
+    </div>
+    <div class="ctl"><label for="font-sel">标题字体</label>
+      <select id="font-sel">
+        <option value="serif">思源宋体（衬线）</option>
+        <option value="georgia">Georgia + 宋体</option>
+        <option value="sans">思源黑体（无衬线）</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ========================= 开场 ========================= -->
+<section style="padding-top:64px">
+  <div class="eyebrow">学习笔记 · 来源 open-claude-ui（Claude 桌面端界面逆向）</div>
+  <h1>安静、温暖、克制：<br/>用减法做出来的好看</h1>
+  <p class="lede">这页把 Claude 桌面端的做法拆成能复用的规则：暖色纸感底、全局一个强调色、低对比分层、发丝细边、弹簧动效，加上墨线淡彩的小插画。右上角可以切深色、换强调色、换标题字体，看哪些东西换了之后依然成立。</p>
+</section>
+
+<!-- ========================= 原则 ========================= -->
+<section id="rules">
+  <div class="sec-head"><div><div class="eyebrow">01 · 原则</div><h2>八条规矩</h2></div></div>
+  <div class="grid g4">
+    <div class="card rule"><div class="n">01</div><h3>底色不用纯白</h3><p>整页用暖白 Ivory <code>#FAF9F5</code>，卡片才用白或浅灰；灰全部是偏暖的灰，不用冷灰。深色也不用纯黑。</p></div>
+    <div class="card rule"><div class="n">02</div><h3>一个强调色</h3><p>陶土色只给“Claude 在做事”的动作：发送、生成、标志。用户自己的主按钮用中性深色，其余全是灰。</p></div>
+    <div class="card rule"><div class="n">03</div><h3>分层靠明度差</h3><p>面与面只差 1–3% 明度，加 0.5px 半透明细边。同屏最多两层浮起，流内卡片不算。</p></div>
+    <div class="card rule"><div class="n">04</div><h3>单闭合边框</h3><p>有边框的容器里，按钮和标签不再加框，悬停只换一层 5% 的底色。</p></div>
+    <div class="card rule"><div class="n">05</div><h3>衬线是“说话的人”</h3><p>标题和 Claude 的声音用衬线，界面外壳用无衬线。字距保持 0，不靠加粗撑气势。</p></div>
+    <div class="card rule"><div class="n">06</div><h3>次要文字换颜色</h3><p>辅助文案用 <code>text-secondary</code>，不要用 <code>opacity</code> 调淡，透明度会和背景相乘、各处深浅不一。</p></div>
+    <div class="card rule"><div class="n">07</div><h3>动效用弹簧</h3><p>位移、缩放、展开都用有质量、刚度、阻尼的弹簧；不用线性，也不用夸张回弹。</p></div>
+    <div class="card rule"><div class="n">08</div><h3>默认选更安静的</h3><p>拿不准时选更轻的那个：次级按钮是默认，“太杂”是最常见的设计意见。</p></div>
+  </div>
+</section>
+
+<!-- ========================= 色彩 ========================= -->
+<section id="color">
+  <div class="sec-head"><div><div class="eyebrow">02 · 色彩</div><h2>暖灰、分层与一个强调色</h2></div></div>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-bottom:14px">界面骨架</h3>
+      <div class="grid g4" style="gap:10px">
+        <div class="chip" style="background:var(--page)"><div><b>page</b><span id="v-page"></span></div></div>
+        <div class="chip" style="background:var(--surface-0)"><div><b>surface-0</b><span id="v-s0"></span></div></div>
+        <div class="chip" style="background:var(--surface-2)"><div><b>surface-2</b><span id="v-s2"></span></div></div>
+        <div class="chip" style="background:var(--surface-3)"><div><b>surface-3</b><span id="v-s3"></span></div></div>
+        <div class="chip" style="background:var(--text-primary)"><div><b style="color:var(--page)">text-1</b></div></div>
+        <div class="chip" style="background:var(--text-secondary)"><div><b style="color:var(--page)">text-2</b></div></div>
+        <div class="chip" style="background:var(--text-muted)"><div><b style="color:var(--page)">text-3</b></div></div>
+        <div class="chip" style="background:var(--accent)"><div><b style="color:var(--on-accent)">accent</b><span id="v-acc" style="color:var(--on-accent);opacity:.85"></span></div></div>
+      </div>
+      <p class="note">明暗切换时所有面一起翻转；组件里只写这些用途名，不写十六进制。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:14px">插画专用色（不进界面骨架）</h3>
+      <div class="grid g4" style="gap:10px">
+        <div class="chip" style="background:var(--coral)"><div><b style="color:#141413">Coral</b><span style="color:#52514e">#EBCECE</span></div></div>
+        <div class="chip" style="background:var(--heather)"><div><b style="color:#141413">Heather</b><span style="color:#52514e">#CBCADB</span></div></div>
+        <div class="chip" style="background:var(--cactus)"><div><b style="color:#141413">Cactus</b><span style="color:#52514e">#BCD1CA</span></div></div>
+        <div class="chip" style="background:var(--oat)"><div><b style="color:#141413">Oat</b><span style="color:#52514e">#E3DACC</span></div></div>
+        <div class="chip" style="background:var(--fig)"><div><b style="color:#fff">Fig</b><span style="color:#fff;opacity:.85">#C46686</span></div></div>
+        <div class="chip" style="background:var(--sky)"><div><b style="color:#fff">Sky</b><span style="color:#fff;opacity:.85">#6A9BCC</span></div></div>
+        <div class="chip" style="background:var(--olive)"><div><b style="color:#fff">Olive</b><span style="color:#fff;opacity:.85">#788C5D</span></div></div>
+        <div class="chip" style="background:var(--clay)"><div><b style="color:#fff">Clay</b><span style="color:#fff;opacity:.85">#D97757</span></div></div>
+      </div>
+      <p class="note">淡色组（上排）给小插画填色，一张图只填一种；深色组只在大幅构图里少量出现。</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-bottom:6px">分层示意：差得很少，但看得出来</h3>
+    <p class="note" style="margin:0 0 14px">底层页面 → 流内灰卡片 → 白色面板 → 浮层（唯一带投影的一层）。</p>
+    <div class="stack">
+      <div style="left:24px;top:24px;width:46%;height:188px;background:var(--surface-0);box-shadow:none">surface-0 · 流内卡片，无边无影</div>
+      <div style="left:32%;top:48px;width:44%;height:150px;background:var(--surface-2)">surface-2 · 面板，0.5px 细边</div>
+      <div style="left:60%;top:84px;width:32%;height:104px;background:var(--surface-3);box-shadow:var(--shadow-popover)">surface-3 · 浮层，双层柔和投影</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 字体 ========================= -->
+<section id="type">
+  <div class="sec-head"><div><div class="eyebrow">03 · 字体</div><h2>衬线标题，无衬线正文</h2></div></div>
+  <div class="card">
+    <div class="type-row"><div class="meta">Display<br/>衬线 38 / 330</div><div style="font:330 38px/1.2 var(--font-heading)">把复杂的事讲得很安静</div></div>
+    <div class="type-row"><div class="meta">Title<br/>衬线 28 / 500</div><div style="font:500 28px/1.3 var(--font-heading)">安静的界面，靠的是删减</div></div>
+    <div class="type-row"><div class="meta">Heading<br/>衬线 24 / 500</div><div style="font:500 24px/1.3 var(--font-heading)">为什么塞太多会漏看</div></div>
+    <div class="type-row"><div class="meta">UI XL<br/>无衬线 20 / 400</div><div style="font:400 20px/1.4 var(--font-sans)">本周还有两件事没做完</div></div>
+    <div class="type-row"><div class="meta">Body<br/>无衬线 16 / 400</div><div style="font:400 16px/1.5 var(--font-sans);max-width:620px">正文用无衬线，行高 1.5。辅助说明换成次级文字色，而不是把透明度调低。英文 Body text stays at zero tracking.</div></div>
+    <div class="type-row"><div class="meta">Small<br/>无衬线 14 / 400</div><div style="font:400 14px/1.4 var(--font-sans);color:var(--text-secondary)">标签、侧边栏条目、表单说明</div></div>
+    <div class="type-row"><div class="meta">Caption<br/>无衬线 12 / 400</div><div style="font:400 12px/1.35 var(--font-sans);color:var(--text-muted)">时间戳 · 元数据 · Today 8:31 AM</div></div>
+  </div>
+  <p class="note">Anthropic 自家字体是商业字体，这里用本机已装的 Noto Serif SC / Noto Sans SC 代替。标题字重 330–500，不用 700 加粗。</p>
+</section>
+
+<!-- ========================= 组件 ========================= -->
+<section id="components">
+  <div class="sec-head"><div><div class="eyebrow">04 · 组件</div><h2>按钮、输入框与边框纪律</h2></div></div>
+  <div class="card">
+    <h3 style="margin-bottom:14px">按钮阶梯（XS 20 · SM 24 · MD 28 · LG 32 · XL 40）</h3>
+    <div class="btn-ladder"><span class="lbl">中性主按钮</span>
+      <button class="btn primary xs">XS 保存</button><button class="btn primary sm">SM 保存</button><button class="btn primary md">MD 保存</button><button class="btn primary lg">LG 保存</button><button class="btn primary xl">XL 保存</button></div>
+    <div class="btn-ladder"><span class="lbl">强调色</span>
+      <button class="btn brand xs">生成</button><button class="btn brand sm">生成</button><button class="btn brand md">生成</button><button class="btn brand lg">生成</button><button class="btn brand xl">让 Claude 生成</button></div>
+    <div class="btn-ladder"><span class="lbl">次级</span>
+      <button class="btn secondary xs">取消</button><button class="btn secondary sm">取消</button><button class="btn secondary md">取消</button><button class="btn secondary lg">取消</button><button class="btn secondary xl">稍后再说</button></div>
+    <div class="btn-ladder"><span class="lbl">幽灵</span>
+      <button class="btn ghost xs">更多</button><button class="btn ghost sm">更多</button><button class="btn ghost md">更多</button><button class="btn ghost lg">更多</button><button class="btn ghost xl">查看全部</button></div>
+    <p class="note">按 Tab 键能看到双环聚焦：内圈一道底色，外圈强调色加一层柔光。按下时缩到 0.98。强调色按钮一屏最多一个。</p>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3 style="margin-bottom:14px">输入框</h3>
+      <div class="composer">
+        <button class="icon-btn" aria-label="添加"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <input placeholder="给 Claude 发消息" />
+        <button class="icon-btn" aria-label="语音"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button class="icon-btn send" aria-label="发送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
+      <p class="note">外框是全场唯一的边；里面的加号、麦克风没有边框。发送是“Claude 的动作”，所以用强调色。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:14px">单闭合边框：反例 vs 正例</h3>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div><span class="tag no">✕ 框里套框</span></div>
+        <div class="bad-box"><span class="b">附件</span><span class="b">联网</span><span class="b">深度思考</span></div>
+        <div><span class="tag ok">✓ 一道外框，里面只靠悬停底色</span></div>
+        <div class="good-box"><span class="b">附件</span><span class="b">联网</span><span class="b">深度思考</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3 style="margin-bottom:14px">会变的数字用等宽数字</h3>
+      <div style="display:flex;gap:40px;align-items:end">
+        <div><div class="note" style="margin:0 0 6px">默认数字（会抖）</div><div class="counter" id="cnt-a">0</div></div>
+        <div><div class="note" style="margin:0 0 6px">tabular-nums（不抖）</div><div class="counter tab" id="cnt-b">0</div></div>
+      </div>
+      <p class="note">计数器、计时、Token 数、行号都加 <code>font-variant-numeric: tabular-nums</code>。视频里的数字滚动同理。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:14px">滚动边缘渐隐</h3>
+      <div id="fade-box" style="height:150px;overflow:auto;font-size:14px;color:var(--text-secondary);padding-right:6px;
+        mask-image:linear-gradient(to bottom,transparent,#0000000d 3px,#00000026 6px,#0000004d 9px,#00000080 12px,#000000b3 15px,#000000d9 17.4px,#000 20px,#000 calc(100% - 28px),#000000d9 calc(100% - 24.4px),#000000b3 calc(100% - 21px),#00000080 calc(100% - 16.8px),#0000004d calc(100% - 12.6px),#00000026 calc(100% - 8.4px),#0000000d calc(100% - 4.2px),transparent)">
+        <p style="margin:8px 0">滚动区上下边缘不是一刀切，而是用 7 档非线性透明度慢慢淡出。</p>
+        <p>线性渐变在浅底上会显出一条“雾带”，分档之后过渡更像纸面自然变暗。</p>
+        <p>在视频里，长列表滚动、代码卡片滚动都可以套同一个遮罩。</p>
+        <p>这一段只是为了让内容够长，能滚起来看效果。</p>
+        <p>继续往下滚，看底部边缘的淡出。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 问候卡片 ========================= -->
+<section id="greeting">
+  <div class="sec-head"><div><div class="eyebrow">05 · 组合</div><h2>小插画 + 问候卡片</h2></div>
+  <button class="btn secondary md" id="replay-greet">重播描线</button></div>
+  <div class="app">
+    <aside class="side">
+      <div class="title"><svg id="side-mark" width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"></svg>Paper Desk</div>
+      <div class="nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>全部</div>
+      <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2"/><circle cx="6" cy="17" r="2"/><path d="M11 7h9M11 17h9"/></svg>待办</div>
+      <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 5V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-3"/></svg>素材</div>
+      <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 2Z"/></svg>频道</div>
+      <div class="group">最近</div>
+      <div class="nav" style="color:var(--text-secondary)">读书笔记整理</div>
+      <div class="nav" style="color:var(--text-secondary)">周末徒步路线</div>
+    </aside>
+    <div class="main">
+      <div class="stamp">今天 08:31</div>
+      <div class="greet">
+        <svg class="ill" id="greet-ill-1" viewBox="0 0 96 96" aria-hidden="true"></svg>
+        <h4>早上好！</h4>
+        <p>读书笔记还差最后三章没整理，今天日历上没别的安排，适合一口气做完。</p>
+        <ul>
+          <li><a href="#greeting">整理第 11–13 章</a><span>上次停在第 10 章“慢下来的力量”。整理完就可以写读后感了。</span></li>
+        </ul>
+      </div>
+      <div class="stamp">今天 19:25</div>
+      <div class="greet">
+        <svg class="ill" id="greet-ill-2" viewBox="0 0 96 96" aria-hidden="true"></svg>
+        <h4>晚上好！</h4>
+        <p>今晚是空的。要是有精力，可以把周末的徒步路线先定下来。</p>
+        <ul>
+          <li><a href="#greeting">挑一条徒步路线</a><span>推荐先看两条环线，往返都在四小时以内。</span></li>
+        </ul>
+      </div>
+      <div class="composer" style="margin-top:auto">
+        <button class="icon-btn" aria-label="添加"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <input placeholder="发消息" />
+        <button class="icon-btn send neutral" aria-label="发送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <p class="note">侧边栏图标是工整的 1.5px 线性图标，不填色；卡片里的小插画是手绘墨线加一种淡色。两者线宽接近，放在一起才协调。</p>
+</section>
+
+<!-- ========================= 插画 ========================= -->
+<section id="illustration">
+  <div class="sec-head"><div><div class="eyebrow">06 · 手绘小插画</div><h2>墨线 + 一种淡色</h2></div>
+    <div style="display:flex;gap:8px"><button class="btn secondary md" id="replay-ill">重播描线</button><button class="btn ghost md" id="reseed">换一种手抖</button></div></div>
+  <div class="ill-grid">
+    <div class="ill-card"><svg viewBox="0 0 96 96" data-ill="lamp"></svg><div class="cap">台灯</div></div>
+    <div class="ill-card"><svg viewBox="0 0 96 96" data-ill="plane"></svg><div class="cap">纸飞机</div></div>
+    <div class="ill-card"><svg viewBox="0 0 96 96" data-ill="cards"></svg><div class="cap">卡片与铅笔</div></div>
+    <div class="ill-card"><svg viewBox="0 0 96 96" data-ill="cup"></svg><div class="cap">咖啡杯</div></div>
+    <div class="ill-card"><svg viewBox="0 0 48 48" data-ill="mark"></svg><div class="cap">小标志（实心色块 + 一笔）</div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="ill-ctl">
+      <div>
+        <div class="slider-row"><label>手感</label>
+          <div class="seg" data-seg="hand"><span class="thumb"></span><button data-v="felt" aria-pressed="true">毡头笔（默认）</button><button data-v="steady" aria-pressed="false">稳重</button></div><span></span></div>
+        <div class="slider-row"><label>线宽</label><input type="range" id="i-w" min="1" max="4" step="0.1" value="1.8"/><output id="o-w"></output></div>
+        <div class="slider-row"><label>粗细变化</label><input type="range" id="i-var" min="0" max="0.9" step="0.05" value="0.45"/><output id="o-var"></output></div>
+        <div class="slider-row"><label>手抖幅度</label><input type="range" id="i-wob" min="0" max="2.5" step="0.05" value="0.7"/><output id="o-wob"></output></div>
+        <div class="slider-row"><label>收笔变细</label><input type="range" id="i-taper" min="0" max="1" step="0.05" value="0.7"/><output id="o-taper"></output></div>
+      </div>
+      <div>
+        <div class="slider-row"><label>填色偏移</label><input type="range" id="i-off" min="0" max="6" step="0.25" value="2.5"/><output id="o-off"></output></div>
+        <div class="slider-row"><label>抖动线</label>
+          <div class="seg" data-seg="boil"><span class="thumb"></span><button data-v="off" aria-pressed="true">关</button><button data-v="8" aria-pressed="false">每秒 8 次</button><button data-v="12" aria-pressed="false">每秒 12 次</button></div><span></span></div>
+        <div class="slider-row"><label>填色</label>
+          <div style="display:flex;gap:8px;align-items:center" id="fill-swatches">
+            <button class="swatch-btn" data-fill="auto" style="background:conic-gradient(#EBCECE 0 25%,#CBCADB 0 50%,#BCD1CA 0 75%,#E3DACC 0)" title="每张图自己的颜色" aria-pressed="true"></button>
+            <button class="swatch-btn" data-fill="#EBCECE" style="background:#EBCECE" title="Coral"></button>
+            <button class="swatch-btn" data-fill="#CBCADB" style="background:#CBCADB" title="Heather"></button>
+            <button class="swatch-btn" data-fill="#BCD1CA" style="background:#BCD1CA" title="Cactus"></button>
+            <button class="swatch-btn" data-fill="#E3DACC" style="background:#E3DACC" title="Oat"></button>
+          </div><span></span></div>
+        <div class="slider-row"><label>描线时长</label><input type="range" id="i-dur" min="0.6" max="4" step="0.1" value="1.8"/><output id="o-dur"></output></div>
+      </div>
+    </div>
+    <div class="size-row">
+      <figure><svg viewBox="0 0 96 96" width="32" height="32" data-ill="cup"></svg><figcaption>32px</figcaption></figure>
+      <figure><svg viewBox="0 0 96 96" width="48" height="48" data-ill="cup"></svg><figcaption>48px</figcaption></figure>
+      <figure><svg viewBox="0 0 96 96" width="84" height="84" data-ill="cup"></svg><figcaption>84px（卡片用）</figcaption></figure>
+      <figure><svg viewBox="0 0 96 96" width="160" height="160" data-ill="cup"></svg><figcaption>160px</figcaption></figure>
+      <p class="note" style="max-width:360px;margin:0 0 4px">画法：每一笔先沿路径取点，再按固定种子的噪声让中线轻微偏移、让宽度忽粗忽细，两端收细，最后拼成一个填充形。填色块单独偏移一点，故意不完全贴线。同一个种子永远画出同一张图，所以视频里逐帧渲染也不会乱跳。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 弹簧 ========================= -->
+<section id="motion">
+  <div class="sec-head"><div><div class="eyebrow">07 · 动效</div><h2>弹簧，而不是缓动曲线</h2></div>
+    <button class="btn secondary md" id="play-spring">播放</button></div>
+  <div class="spring-grid" id="presets"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <div class="stage"><div class="track-line"></div><div class="puck" id="puck"></div></div>
+      <div style="margin-top:14px">
+        <div class="slider-row"><label>刚度 stiffness</label><input type="range" id="s-k" min="50" max="1400" step="10"/><output id="o-k"></output></div>
+        <div class="slider-row"><label>阻尼 damping</label><input type="range" id="s-c" min="4" max="100" step="1"/><output id="o-c"></output></div>
+        <div class="slider-row"><label>质量 mass</label><input type="range" id="s-m" min="0.1" max="3" step="0.05"/><output id="o-m"></output></div>
+      </div>
+    </div>
+    <div class="card">
+      <svg class="curve" id="curve" viewBox="0 0 400 160" preserveAspectRatio="none"></svg>
+      <div class="stats"><span>阻尼比 <b id="st-z"></b></span><span>超调 <b id="st-o"></b></span><span>稳定用时 <b id="st-t"></b></span><span>30fps 约 <b id="st-f"></b> 帧</span></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div>
+      <div class="eyebrow">网页 · Framer Motion</div>
+<pre><span class="c">// 参数取自 open-claude-ui 的 ClaudeMotionPresets.ts（以代码为准）</span>
+<span class="k">export const</span> MICRO   = { type: <span class="s">"spring"</span>, stiffness: 600,  damping: 30 }
+<span class="k">export const</span> RELEASE = { type: <span class="s">"spring"</span>, stiffness: 320,  damping: 28 }
+<span class="k">export const</span> PANEL   = { type: <span class="s">"spring"</span>, stiffness: 1200, damping: 80, mass: 0.1 }
+<span class="k">export const</span> PLAYFUL = { type: <span class="s">"spring"</span>, stiffness: 380,  damping: 18 } <span class="c">// 非 Claude 原值</span></pre>
+    </div>
+    <div>
+      <div class="eyebrow">视频 · Remotion（只由帧号决定）</div>
+<pre><span class="k">const</span> p = spring({
+  frame: frame - <span class="s">START</span>, fps,
+  config: { stiffness: 320, damping: 28, mass: 1 },
+});
+<span class="k">const</span> y = interpolate(p, [0, 1], [24, 0]);
+<span class="c">// 相关元素错开 3–6 帧：frame - START - i * 4</span></pre>
+    </div>
+  </div>
+</section>
+
+<div class="foot">样张 v1 · 2026-12-14 · 规则与数值来自 open-claude-ui（MIT，对 Claude 桌面端的非官方逆向整理）。插画为原创，只学画法。Claude 原样预设只用于 Claude 主题内容，不冒充 Anthropic 官方。</div>
+</div>
+
+<script>
+/* ===================== 工具：分段控件 ===================== */
+const root = document.documentElement;
+function placeThumb(seg) {
+  const on = seg.querySelector('button[aria-pressed="true"]');
+  const th = seg.querySelector('.thumb');
+  if (!on || !th) return;
+  th.style.left = on.offsetLeft + 'px';
+  th.style.width = on.offsetWidth + 'px';
+}
+function animateThumb(seg, from, to) {
+  // 用 RELEASE 弹簧（320/28）推动滑块
+  const th = seg.querySelector('.thumb');
+  const t0 = performance.now();
+  const step = now => {
+    const t = (now - t0) / 1000;
+    const p = springAt(320, 28, 1, t);
+    th.style.left = (from.l + (to.l - from.l) * p) + 'px';
+    th.style.width = (from.w + (to.w - from.w) * p) + 'px';
+    if (t < 0.8) requestAnimationFrame(step); else placeThumb(seg);
+  };
+  requestAnimationFrame(step);
+}
+const segHandlers = {};
+document.querySelectorAll('.seg').forEach(seg => {
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const prev = seg.querySelector('button[aria-pressed="true"]');
+    const th = seg.querySelector('.thumb');
+    const from = { l: th.offsetLeft, w: th.offsetWidth };
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    animateThumb(seg, from, { l: b.offsetLeft, w: b.offsetWidth });
+    const h = segHandlers[seg.dataset.seg]; if (h) h(b.dataset.v, prev && prev.dataset.v);
+  });
+});
+window.addEventListener('load', () => document.querySelectorAll('.seg').forEach(placeThumb));
+document.fonts && document.fonts.ready.then(() => document.querySelectorAll('.seg').forEach(placeThumb));
+
+/* ===================== 明暗 / 预设 / 强调色 / 字体 ===================== */
+let customAccent = '#3D6A99';
+function applyAccent() {
+  const preset = root.dataset.preset;
+  const acc = preset === 'claude' ? '#D97757' : customAccent;
+  root.style.setProperty('--accent', acc);
+  document.querySelectorAll('[data-accent]').forEach(b => b.setAttribute('aria-pressed', b.dataset.accent.toLowerCase() === customAccent.toLowerCase() ? 'true' : 'false'));
+  const ctl = document.getElementById('accent-ctl');
+  ctl.style.opacity = preset === 'custom' ? 1 : .4;
+  ctl.style.pointerEvents = preset === 'custom' ? 'auto' : 'none';
+  refreshValues(); redrawAll(false);
+}
+segHandlers.mode = v => { root.dataset.mode = v; refreshValues(); redrawAll(false); };
+segHandlers.preset = v => { root.dataset.preset = v; applyAccent(); };
+document.querySelectorAll('[data-accent]').forEach(b => b.addEventListener('click', () => { customAccent = b.dataset.accent; document.getElementById('accent-pick').value = customAccent; applyAccent(); }));
+document.getElementById('accent-pick').addEventListener('input', e => { customAccent = e.target.value; applyAccent(); });
+document.getElementById('font-sel').addEventListener('change', e => {
+  const map = { serif: 'var(--font-serif)', georgia: 'Georgia,"SimSun","Songti SC",serif', sans: 'var(--font-sans)' };
+  root.style.setProperty('--font-heading', map[e.target.value]);
+});
+function cssVal(name) {
+  const probe = document.createElement('div');
+  probe.style.color = `var(${name})`; document.body.appendChild(probe);
+  const c = getComputedStyle(probe).color; probe.remove();
+  const m = c.match(/[\d.]+/g); if (!m) return c;
+  return '#' + m.slice(0, 3).map(x => Math.round(+x).toString(16).padStart(2, '0')).join('');
+}
+function refreshValues() {
+  [['v-page','--page'],['v-s0','--surface-0'],['v-s2','--surface-2'],['v-s3','--surface-3'],['v-acc','--accent']]
+    .forEach(([id, v]) => document.getElementById(id).textContent = cssVal(v));
+}
+
+/* ===================== 等宽数字演示 ===================== */
+(() => {
+  let n = 0; const a = document.getElementById('cnt-a'), b = document.getElementById('cnt-b');
+  setInterval(() => { n = (n + 137) % 100000; const s = n.toLocaleString('en-US'); a.textContent = s; b.textContent = s; }, 120);
+})();
+
+/* ===================== 弹簧 ===================== */
+function springAt(k, c, m, t) {
+  const w0 = Math.sqrt(k / m), z = c / (2 * Math.sqrt(m * k));
+  if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z / Math.sqrt(1 - z * z)) * Math.sin(wd * t)); }
+  if (Math.abs(z - 1) < 1e-4) return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+  const s1 = -w0 * (z - Math.sqrt(z * z - 1)), s2 = -w0 * (z + Math.sqrt(z * z - 1));
+  return 1 - (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s2 - s1);
+}
+const PRESETS = [
+  { id: 'micro',   name: '微交互', k: 600, c: 30, m: 1,   use: '按钮、图标出入场，小幅弹一下。来源：麦克风按钮。' },
+  { id: 'release', name: '平稳落位', k: 320, c: 28, m: 1,   use: '卡片入场、拖拽松手、分段滑块。几乎不过冲。' },
+  { id: 'panel',   name: '面板展开', k: 1200, c: 80, m: .1, use: '面板宽度、抽屉，零过冲、很快。' },
+  { id: 'playful', name: '活泼', k: 380, c: 18, m: 1,      use: '仓库作者自建，不是 Claude 原值。成就、徽章这类少量使用。' },
+];
+const sk = document.getElementById('s-k'), sc = document.getElementById('s-c'), sm = document.getElementById('s-m');
+const presetsEl = document.getElementById('presets');
+PRESETS.forEach((p, i) => {
+  const b = document.createElement('button'); b.className = 'preset'; b.dataset.id = p.id;
+  b.innerHTML = `<b>${p.name}</b><span class="mono">${p.k} / ${p.c}${p.m !== 1 ? ' / m ' + p.m : ''}</span><small>${p.use}</small>`;
+  b.addEventListener('click', () => { setSpring(p); playSpring(); });
+  presetsEl.appendChild(b);
+});
+function setSpring(p) {
+  sk.value = p.k; sc.value = p.c; sm.value = p.m;
+  presetsEl.querySelectorAll('.preset').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === p.id ? 'true' : 'false'));
+  updateSpring();
+}
+function curParams() { return { k: +sk.value, c: +sc.value, m: +sm.value }; }
+function settleTime({ k, c, m }) {
+  let last = 0; for (let t = 0; t < 4; t += 1 / 240) { if (Math.abs(1 - springAt(k, c, m, t)) > 0.005) last = t; }
+  return last;
+}
+function updateSpring() {
+  const p = curParams();
+  document.getElementById('o-k').textContent = p.k; document.getElementById('o-c').textContent = p.c; document.getElementById('o-m').textContent = p.m.toFixed(2);
+  const z = p.c / (2 * Math.sqrt(p.m * p.k));
+  let peak = 0; for (let t = 0; t < 3; t += 1 / 240) peak = Math.max(peak, springAt(p.k, p.c, p.m, t));
+  const ts = settleTime(p);
+  document.getElementById('st-z').textContent = z.toFixed(2);
+  document.getElementById('st-o').textContent = '+' + Math.max(0, (peak - 1) * 100).toFixed(1) + '%';
+  document.getElementById('st-t').textContent = ts.toFixed(2) + 's';
+  document.getElementById('st-f').textContent = Math.ceil(ts * 30);
+  const T = 1.2, pts = [];
+  for (let i = 0; i <= 200; i++) { const t = T * i / 200; const v = springAt(p.k, p.c, p.m, t); pts.push(`${(i / 200 * 400).toFixed(1)},${(140 - v * 100).toFixed(1)}`); }
+  const cs = getComputedStyle(root);
+  document.getElementById('curve').innerHTML =
+    `<line x1="0" y1="40" x2="400" y2="40" stroke="var(--border-strong)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+     <line x1="0" y1="140" x2="400" y2="140" stroke="var(--border)" vector-effect="non-scaling-stroke"/>
+     <text x="4" y="34" font-size="10" fill="var(--text-muted)">目标</text>
+     <text x="360" y="154" font-size="10" fill="var(--text-muted)">1.2s</text>
+     <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+}
+[sk, sc, sm].forEach(el => el.addEventListener('input', () => { presetsEl.querySelectorAll('.preset').forEach(x => x.setAttribute('aria-pressed', 'false')); updateSpring(); }));
+let springRaf = 0;
+function playSpring() {
+  cancelAnimationFrame(springRaf);
+  const puck = document.getElementById('puck'); const stage = puck.parentElement;
+  const dist = stage.clientWidth - 48 - 52; const p = curParams(); const t0 = performance.now();
+  const step = now => {
+    const t = (now - t0) / 1000; const v = springAt(p.k, p.c, p.m, t);
+    puck.style.transform = `translateX(${v * dist}px)`;
+    if (t < 3) springRaf = requestAnimationFrame(step);
+  };
+  puck.style.transform = 'translateX(0)'; springRaf = requestAnimationFrame(step);
+}
+document.getElementById('play-spring').addEventListener('click', playSpring);
+setSpring(PRESETS[1]);
+
+/* ===================== 手绘插画引擎 ===================== */
+/* 纯函数思路：路径 + 种子 + 进度 → 填充形。网页和 Remotion 用同一套算法。 */
+function hash(n) { n = (n << 13) ^ n; const t = (Math.imul(n, (Math.imul(Math.imul(n, n), 15731) + 789221) | 0) + 1376312589) & 0x7fffffff; return 1 - t / 1073741824; /* Math.imul keeps 32-bit integer math; plain * overflows and returns a constant */ }
+function noise1(seed, x) { // 平滑值噪声，范围约 [-1, 1]
+  const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
+  return hash(i + seed * 1013) * (1 - u) + hash(i + 1 + seed * 1013) * u;
+}
+const measurer = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+const measureSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+measureSvg.setAttribute('width', 0); measureSvg.setAttribute('height', 0); measureSvg.style.position = 'absolute';
+measureSvg.appendChild(measurer); document.body.appendChild(measureSvg);
+const sampleCache = new Map();
+function samplePath(d) { // 沿路径等距取点，带缓存
+  if (sampleCache.has(d)) return sampleCache.get(d);
+  measurer.setAttribute('d', d);
+  const L = measurer.getTotalLength(); const n = Math.max(6, Math.ceil(L / 1.2)); const pts = [];
+  for (let i = 0; i <= n; i++) { const p = measurer.getPointAtLength(L * i / n); pts.push([p.x, p.y]); }
+  const r = { L, pts }; sampleCache.set(d, r); return r;
+}
+function inkStroke(d, o, seed, progress = 1) {
+  const { L, pts } = samplePath(d);
+  const n = pts.length - 1; const last = Math.max(1, Math.floor(n * progress));
+  if (progress <= 0) return '';
+  const left = [], right = [];
+  for (let i = 0; i <= last; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)];
+    let tx = b[0] - a[0], ty = b[1] - a[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    const nx = -ty, ny = tx; const s = L * i / n;
+    const j = o.wobble * noise1(seed, s / 11) + o.wobble * 0.35 * noise1(seed + 7, s / 3.5);
+    const cx = pts[i][0] + nx * j, cy = pts[i][1] + ny * j;
+    const along = i / n; const endT = Math.min(along, 1 - along) * L;
+    const taper = 1 - o.taper * (1 - Math.min(1, endT / 5));
+    const w = o.width * (1 + o.variation * noise1(seed + 31, s / 9)) * Math.max(0.25, taper) / 2;
+    left.push([cx + nx * w, cy + ny * w]); right.push([cx - nx * w, cy - ny * w]);
+  }
+  const f = p => p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+  return 'M' + left.map(f).join('L') + 'L' + right.reverse().map(f).join('L') + 'Z';
+}
+function inkFill(d, o, seed) {
+  const { pts } = samplePath(d); const dx = o.offset * (0.6 + 0.4 * noise1(seed + 3, 1.7)), dy = o.offset * 0.7 * (0.6 + 0.4 * noise1(seed + 5, 2.3));
+  return 'M' + pts.map((p, i) => { const j = o.wobble * 1.2 * noise1(seed + 11, i / 9); return (p[0] + dx + j).toFixed(2) + ' ' + (p[1] + dy - j * 0.6).toFixed(2); }).join('L') + 'Z';
+}
+
+/* 原创插画：每张 = 填色形状（一种淡色）+ 若干墨线笔画 */
+const ILL = {
+  lamp: { fill: '#E3DACC', fills: ['M42 30 L68 16 L80 44 L50 50 Z'], strokes: [
+    'M20 84 C30 79 52 79 60 84 L20 84',
+    'M40 81 L31 58 L50 39',
+    'M34 58 A3 3 0 1 1 28 58 A3 3 0 1 1 34 58',
+    'M42 30 L68 16 L80 44 L50 50 Z',
+    'M58 48 C60 55 68 56 70 47',
+    'M76 56 L82 64', 'M64 60 L66 70', 'M85 50 L92 53'] },
+  plane: { fill: '#CBCADB', fills: ['M14 50 L82 20 L44 58 Z'], strokes: [
+    'M14 50 L82 20 L60 74 L44 58 Z',
+    'M82 20 L44 58 L43 71 L51 63',
+    'M10 82 C15 77 19 78 23 74', 'M28 70 C31 67 33 66 35 63'] },
+  cards: { fill: '#BCD1CA', fills: ['M18 33 L60 31 L62 78 L20 79 Z'], strokes: [
+    'M28 22 L70 18 L74 64 L64 65',
+    'M18 33 L60 31 L62 78 L20 79 Z',
+    'M27 45 L51 44', 'M27 55 L47 54', 'M27 65 L41 65',
+    'M62 78 L84 47 L90 51 L68 82 Z', 'M62 78 L60 87 L68 82', 'M80 52 L86 56'] },
+  cup: { fill: '#EBCECE', fills: ['M23 45 L67 45 L63 79 C62 83 59 85 54 85 L36 85 C31 85 28 83 27 79 Z'], strokes: [
+    'M21 44 L69 44',
+    'M23 45 L27 79 C28 83 31 85 36 85 L54 85 C59 85 62 83 63 79 L67 45',
+    'M67 52 C80 50 81 67 64 69',
+    'M12 88 C30 92 62 92 78 88',
+    'M37 36 C32 30 41 26 36 17', 'M50 34 C45 28 54 24 49 15'] },
+  mark: { fill: 'var(--clay)', solid: true, fills: ['M24 9 C34 9 40 16 39 25 C38 34 31 39 23 38 C14 37 9 31 10 23 C11 15 16 9 24 9 Z'], strokes: [
+    'M3 31 C12 23 33 15 45 17'] },
+};
+const IO = { width: 1.8, variation: 0.45, wobble: 0.7, taper: 0.7, offset: 2.5, boil: 0, dur: 1.8, fill: 'auto' };
+let baseSeed = 7;
+function renderIll(svg, name, seed, progress) {
+  const spec = ILL[name]; const scale = name === 'mark' ? 0.55 : 1;
+  const o = { ...IO, width: IO.width * scale, wobble: IO.wobble * scale, offset: IO.offset * scale };
+  const fillCol = spec.solid ? 'var(--clay)' : (IO.fill === 'auto' ? spec.fill : IO.fill);
+  const total = spec.strokes.reduce((a, d) => a + samplePath(d).L, 0);
+  let acc = 0; let html = '';
+  const fillOpacity = spec.solid ? Math.min(1, progress * 3) : Math.max(0, Math.min(1, (progress - 0.55) / 0.3));
+  spec.fills.forEach((d, i) => { html += `<path class="${spec.solid ? "" : "ill-fill"}" d="${inkFill(d, { ...o, offset: spec.solid ? 0 : o.offset }, seed + 100 + i)}" fill="${fillCol}" opacity="${fillOpacity.toFixed(3)}"/>`; });
+  spec.strokes.forEach((d, i) => {
+    const L = samplePath(d).L; const start = acc / total, end = (acc + L) / total; acc += L;
+    const local = progress >= 1 ? 1 : Math.max(0, Math.min(1, (progress * 1.08 - start) / (end - start)));
+    if (local > 0) html += `<path d="${inkStroke(d, o, seed + i * 17, local)}" fill="var(--ink)"/>`;
+  });
+  svg.innerHTML = html;
+}
+const allIll = () => [
+  ...[...document.querySelectorAll('svg[data-ill]')].map(s => [s, s.dataset.ill]),
+  [document.getElementById('greet-ill-1'), 'lamp'], [document.getElementById('greet-ill-2'), 'cup'],
+  [document.getElementById('brand-mark'), 'mark'], [document.getElementById('side-mark'), 'mark'],
+];
+let drawStart = performance.now(), loopRaf = 0;
+function frameLoop(now) {
+  const t = (now - drawStart) / 1000;
+  const progress = Math.min(1, t / IO.dur);
+  const boilSeed = IO.boil ? Math.floor(t * IO.boil) % 3 : 0; // 3 个种子轮换，像逐帧手绘的“抖动线”
+  allIll().forEach(([svg, name], k) => renderIll(svg, name, baseSeed + boilSeed * 57, progress));
+  if (progress < 1 || IO.boil) loopRaf = requestAnimationFrame(frameLoop);
+}
+function redrawAll(replay) {
+  cancelAnimationFrame(loopRaf);
+  if (replay) drawStart = performance.now(); else drawStart = performance.now() - IO.dur * 1000;
+  loopRaf = requestAnimationFrame(frameLoop);
+}
+function bindRange(id, key, fmt = v => v) {
+  const el = document.getElementById('i-' + id), out = document.getElementById('o-' + id);
+  const sync = () => { IO[key] = +el.value; out.textContent = fmt(+el.value); };
+  el.addEventListener('input', () => { sync(); redrawAll(false); }); sync();
+}
+bindRange('w', 'width', v => v.toFixed(1)); bindRange('var', 'variation', v => Math.round(v * 100) + '%');
+bindRange('wob', 'wobble', v => v.toFixed(2)); bindRange('taper', 'taper', v => Math.round(v * 100) + '%');
+bindRange('off', 'offset', v => v.toFixed(2)); bindRange('dur', 'dur', v => v.toFixed(1) + 's');
+// 两种手感：毡头笔 = 真实手抖（抖动线有效）；稳重 = 线宽均匀偏粗（抖动线无效果）
+const HANDS = { felt: { width: 1.8, variation: 0.45, wobble: 0.7, taper: 0.7, offset: 2.5 }, steady: { width: 2.6, variation: 0, wobble: 0, taper: 0.7, offset: 2.5 } };
+segHandlers.hand = v => { const p = HANDS[v]; [['width','w'],['variation','var'],['wobble','wob'],['taper','taper'],['offset','off']].forEach(([k, id]) => { const el = document.getElementById('i-' + id); el.value = p[k]; el.dispatchEvent(new Event('input')); }); };
+segHandlers.boil = v => { IO.boil = v === 'off' ? 0 : +v; redrawAll(false); };
+document.querySelectorAll('#fill-swatches [data-fill]').forEach(b => b.addEventListener('click', () => {
+  IO.fill = b.dataset.fill; document.querySelectorAll('#fill-swatches [data-fill]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); redrawAll(false);
+}));
+document.getElementById('replay-ill').addEventListener('click', () => redrawAll(true));
+document.getElementById('replay-greet').addEventListener('click', () => redrawAll(true));
+document.getElementById('reseed').addEventListener('click', () => { baseSeed = (baseSeed * 31 + 11) % 997; redrawAll(true); });
+
+refreshValues();
+redrawAll(true);
+</script>
+</body>
+</html>
