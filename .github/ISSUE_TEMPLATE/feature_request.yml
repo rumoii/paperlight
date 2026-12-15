@@ -1,0 +1,32 @@
+name: Feature request / 功能建议
+description: A new component, preset, illustration technique, or something the skill should do. / 新的组件、预设、插画画法，或希望 skill 能做的事。
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or Chinese are both fine.
+        用中文或英文写都可以。
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to make? / 你想做什么？
+      description: |
+        Describe the page, video or picture before any solution. A sketch or reference image helps.
+        先说清楚想要的网页、视频或画面，再谈怎么实现。附草图或参考图更好。
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What happens today? / 现在是什么情况？
+      description: |
+        What you tried with paperlight, and where it falls short.
+        你用 paperlight 试过什么，哪里不够用。
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal / 你的想法
+      description: |
+        Optional. How you would like it to work.
+        可选。你希望它怎么工作。

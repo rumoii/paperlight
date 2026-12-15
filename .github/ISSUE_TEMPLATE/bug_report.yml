@@ -1,0 +1,55 @@
+name: Bug report / 问题报告
+description: Output breaks the style, a template or the ink engine fails, or behavior differs from the docs. / 产出不符合风格、模板或墨线引擎出错，或表现和文档不一致。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues first. Report security problems privately (see SECURITY.md), not here. English or Chinese are both fine.
+        请先搜一下已有的 issue。安全问题请私下报告（见 SECURITY.md），不要发在这里。用中文或英文写都可以。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / 发生了什么？
+      description: |
+        A clear description of the problem. Attach a screenshot or rendered frame, in light and dark mode if it matters.
+        把问题说清楚。附上截图或渲染出的帧，和明暗有关的话两种都附。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / 你期望的结果是什么？
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: |
+        The sentence you gave your agent, or the code and illustration path that fails.
+        贴出你对 agent 说的那句话，或者出错的代码和插画路径。
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: paperlight version / paperlight 版本
+      description: The release version or commit. / release 版本号或 commit。
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / 运行环境
+      description: Agent and version, and the browser or Remotion version if they matter. / agent 及其版本，相关的话再写上浏览器或 Remotion 版本。
+      placeholder: Claude Code 2.x, Chrome 140, Remotion 4.0
+    validations:
+      required: true
+  - type: textarea
+    id: ai
+    attributes:
+      label: AI use / AI 的参与
+      description: |
+        Did an AI tool find or describe this problem? Name the tool and model, and say whether you reproduced it yourself.
+        这个问题是不是 AI 工具发现或描述的？如果是，写上工具和模型，并说明你自己有没有复现过。
