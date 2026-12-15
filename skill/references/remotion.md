@@ -26,6 +26,7 @@ Copy these into `src/<project>/` and keep their relative layout:
 A quiet style needs deliberate placement, or the frame just looks empty.
 
 - **Title cards and intros:** give the title display size 96–120px. Then either set the illustration at 280–400px opposite the text block, or center both with the illustration above. Do not leave more than half the frame empty by accident.
+- **Line breaks in titles:** a display title must not wrap by accident. Size the text column for the title, or break it by hand at a natural point (`Agent 开发` / `第 02 期`), and never leave one character alone on a line. Chinese text wraps between any two characters, so check the rendered still rather than the code.
 - **Explainer frames:** keep the 2x web layout, with cards and panels in a centered column or a balanced two-column grid.
 - **Before handing back,** check one held frame. The eye should land on the title first and the illustration second.
 

@@ -54,7 +54,7 @@ Each item breaks the style for the reason given:
 - **Outlined buttons or chips inside an outlined container.** Nested outlines double the line density.
 - **Secondary text dimmed with `opacity`.** It changes shade on each surface; use `text-secondary`.
 - **Heavy shadows on in-flow cards.** Only the raised layer casts a shadow.
-- **Content stranded in a corner, or a mostly empty video frame.** Quiet only works with deliberate placement; see the composition sections.
+- **Content stranded in a corner, a mostly empty video frame, or a title that wraps and leaves one character alone.** Quiet only works with deliberate placement; see the composition sections.
 - **Solid black bars or heavy data marks.** Data should be the quietest element, so it does not compete with the title.
 - **Bold or letter-spaced serif headings, all-caps labels.** The pairing already carries the identity.
 - **Linear motion, a bounce on everything, or the same slide-up on every section.** Motion should be one orchestrated moment.

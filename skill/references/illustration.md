@@ -15,7 +15,7 @@ These are small spot illustrations of the kind that sit at the top-left of a gre
 
 - **Black ink lines.** Each stroke wobbles slightly, varies in width, and tapers at both ends, like a felt pen.
 - **One pale fill per illustration.** Choose coral, heather, cactus or oat. The fill sits slightly offset from the lines and does not trace them exactly.
-- **Few strokes.** Use 4–8 strokes for the object, plus 1–3 accent marks such as steam, rays or motion lines. Leave out shading, hatching and gradients.
+- **Few strokes.** Use 4–8 strokes for the object, plus 1–3 accent marks such as steam, rays or motion lines. Make each accent mark at least about 8 units long in the 96 viewBox; shorter marks shrink to stray ticks at 96px. Leave out shading, hatching and gradients.
 - **Size.** Draw them at 64–96px in interfaces and 150–200px in 1080p video. The same drawing must still read at 32px.
 - **The mark.** A small brand mark is one solid shape in the accent color plus a single ink stroke.
 

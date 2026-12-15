@@ -59,7 +59,7 @@ Draw focus as a double ring: an inner ring in the page color, then the accent at
 
 The style is mostly empty space, so where the content sits matters more than usual.
 
-- **Center the content** in one column (`max-width` 640–760px, `margin: 0 auto`) and give it top padding. A single card left in the page corner reads as unfinished. Self-check the screenshot at a normal desktop width.
+- **Center the content** in one column (`max-width` 640–760px, `margin: 0 auto`) and give it top padding. A single card left in the page corner reads as unfinished. When the page holds one short card, also center it vertically (`min-height: 100vh` with grid `place-items: center`), so it does not float high above an empty lower half. Self-check the screenshot at a normal desktop width.
 - **Keep the spacing rhythm:** the eyebrow and timestamp sit about 8px above a title, the title about 8px above the body, and blocks are 16–24px apart.
 - **Show data quietly.** Progress bars and meters are 4px tall on an `alpha-1` track, filled with `text-secondary`. Use the accent only when the bar is the single highlighted thing in the view. A full-black bar is the loudest element on the page, and it should not be.
 
