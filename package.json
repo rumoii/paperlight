@@ -1,0 +1,38 @@
+{
+  "name": "paperlight",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Warm paper, one accent, hand-drawn ink: a quiet editorial style for web pages and Remotion videos, as an agent skill.",
+  "keywords": [
+    "agent-skill",
+    "design-system",
+    "design-tokens",
+    "remotion",
+    "illustration",
+    "editorial",
+    "hand-drawn"
+  ],
+  "homepage": "https://github.com/rumoii/paperlight#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rumoii/paperlight.git"
+  },
+  "bugs": "https://github.com/rumoii/paperlight/issues",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.6.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "tokens": "node skill/scripts/build_tokens.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "verify": "node skill/scripts/build_tokens.mjs --check && pnpm typecheck && pnpm test",
+    "pack:skill": "node scripts/pack-skill.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}
